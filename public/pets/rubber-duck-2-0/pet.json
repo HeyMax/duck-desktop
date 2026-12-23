@@ -1,0 +1,10 @@
+{
+  "id": "rubber-duck-2-0",
+  "displayName": "鸭仔程序员",
+  "description": "戴着耳机的程序员鸭——达客 dada 同款。从 awesome-codex-pets 整套 chibi pixel-art 引入。",
+  "spritesheetPath": "spritesheet.webp",
+  "duck:author": "Gennadii Kuzmin (awesome-codex-pets)",
+  "duck:hatchedFrom": "codex-import",
+  "duck:license": "MIT",
+  "duck:source": "https://github.com/gennadi-kuzmin/awesome-codex-pets/tree/main/pets/rubber-duck-2-0"
+}

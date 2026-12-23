@@ -1,0 +1,10 @@
+{
+  "id": "terminal-ghost",
+  "displayName": "终端小鬼",
+  "description": "友好的命令行小鬼——给运维/终端类员工用。",
+  "spritesheetPath": "spritesheet.webp",
+  "duck:author": "Gennadii Kuzmin (awesome-codex-pets)",
+  "duck:hatchedFrom": "codex-import",
+  "duck:license": "MIT",
+  "duck:source": "https://github.com/gennadi-kuzmin/awesome-codex-pets/tree/main/pets/terminal-ghost"
+}

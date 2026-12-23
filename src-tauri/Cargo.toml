@@ -1,0 +1,55 @@
+[package]
+name = "duck-init"
+version = "0.9.0"
+description = "Duck desktop AI client"
+authors = ["Duck contributors"]
+license = "MIT"
+edition = "2021"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "duck_init_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["macos-private-api", "protocol-asset"] }
+tauri-plugin-opener = "2"
+tauri-plugin-fs = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-http = "2"
+tauri-plugin-updater = "2"
+tauri-plugin-process = "2"
+tauri-plugin-deep-link = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["process", "time", "io-util", "rt", "macros", "sync"] }
+# v0.4-P: MCP HTTP transport（stdio 已有，HTTP 走 reqwest POST JSON-RPC）
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+shellexpand = "3"
+
+# v0.2.0 computer_use Phase 1：跨平台截屏
+xcap = "0.6"
+image = { version = "0.25", default-features = false, features = ["png"] }
+base64 = "0.22"
+
+# v0.2.0 computer_use Phase 2：跨平台键鼠注入
+enigo = "0.6"
+
+# v0.2.2 Windows / Linux 多实例修复：第二次启动 duck 直接拉起已运行实例，不再 spawn 新进程。
+# macOS 系统级 single-instance 已内置；只在非 macOS 启用此 plugin。
+[target."cfg(not(target_os = \"macos\"))".dependencies]
+tauri-plugin-single-instance = "2"
+
+# 生产 release 瘦身：strip 去符号（universal 二进制原 86MB 含全部 debug 符号），lto + 单 codegen-unit 进一步缩体积/提性能。
+# 动机：universal(arm64+x86_64) dmg 63MB 上传 Apple 公证持续超时，瘦身后回落到可上传区间。
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1

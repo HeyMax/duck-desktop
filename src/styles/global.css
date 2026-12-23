@@ -1,0 +1,596 @@
+@import "tailwindcss";
+
+/* ===== Duck Design Tokens (Tailwind v4 @theme) =====
+ *
+ * 设计原则：
+ * 1. 双主题：light 对齐苹果系 off-white 纸张感，dark 对齐 IDE
+ *    主流配色（One Dark / Tokyo Night 混血）—— **不用纯黑 #000**，
+ *    用温暖的深灰 #1E1F23，长时间盯着眼睛不疲劳
+ * 2. 主题切换走 `[data-theme="dark"]` CSS selector，不走 prefers-color-scheme
+ *    —— 用户在 Settings 里显式选，不被系统强制
+ * 3. 所有"颜色"变量都放 @theme 块里，Tailwind v4 自动生成
+ *    `text-[color:var(--color-ink-900)]` 这类类名
+ * 4. 品牌色 duck-* 在 light/dark 两个主题里**刻意有微小差异**：
+ *    dark 下把 duck-50/100 等"浅底色"翻转成深底，避免白花花的
+ *    黄色块在黑底上刺眼
+ * 5. shadow 在 dark 下用 inset/negative alpha，因为深底阴影看不见，
+ *    改用 border + 微微抬升的 bg 来传达层级
+ */
+@theme {
+  /* ---- Light (默认) ---- */
+  /* 四阶纵深：canvas(最深/缝隙) < sidebar(侧栏) < surface-alt(次级) < surface(主内容/最亮)
+     之前四个值太接近，肉眼分不出层 = "一片白"的脚手架感。现在拉开明度差，
+     让侧栏灰、主聊天区白，眼睛一看就知道谁在前谁在后。 */
+  /* 直接采用 Apple 系统色板（HIG systemGray / 官网灰）：微冷中性、几乎无彩色。
+     整体感靠"主内容白 + 侧栏系统灰 #F5F5F7 + 无分隔线"——Finder/Mail 的分层方式，
+     不靠边框和暖色浸染。之前一路的暖金中性正是"不像苹果"的根。 */
+  --color-canvas: #FFFFFF;      /* 主内容区 = 纯白（苹果内容底）*/
+  --color-surface: #FFFFFF;     /* 卡片 / 浮起面 */
+  --color-surface-alt: #F5F5F7; /* 次级面板 / 输入内嵌 / 分段控件底（苹果官网灰）*/
+  --color-sidebar: #F5F5F7;     /* 侧栏 / 工作台 = 苹果侧栏灰，与白内容区靠色差分层 */
+  /* 用户气泡：苹果系统浅灰，无描边 */
+  --color-user-bubble: #F0F0F2;
+  --color-user-bubble-border: #F0F0F2;
+
+  /* 品牌暖金：保留鸭黄色相（~40°）与明快度，只把饱和度从 91% 压到 ~68%，
+     去掉荧光橙的刺激。关键是品牌色块上用深墨文字（on-brand）而不是白字 ——
+     亮黄配白字对比只有 2:1，正是原来"刺眼却看不清"的根因。 */
+  --color-duck-50: #FBF6EA;
+  --color-duck-100: #F6EBD2;
+  --color-duck-200: #EEDBA9;
+  --color-duck-300: #E5C983;
+  --color-duck-400: #DEBE6F;
+  --color-duck-500: #DFB460;
+  --color-duck-600: #CFA24C;
+  --color-duck-700: #96702A;
+  /* 品牌色块上的文字：深墨（对比 ~8:1），两个主题都用深色 */
+  --color-on-brand: #2A2418;
+
+  /* Apple 系统文字灰阶（label / secondaryLabel / tertiaryLabel）*/
+  --color-ink-900: #1D1D1F;     /* 主文字（苹果近黑）*/
+  --color-ink-700: #424245;
+  --color-ink-500: #6E6E73;     /* 次级文字 */
+  --color-ink-300: #8E8E93;     /* 占位 / 提示（苹果 tertiary）*/
+  --color-ink-200: #C7C7CC;
+  --color-ink-100: #E5E5EA;
+  --color-line: #E3E3E6;        /* 分隔灰：极淡、微冷，尽量少用 */
+  --color-line-soft: #EEEEF0;
+
+  --color-danger: #E5544B;      /* 苹果系统红（柔化）*/
+  --color-success: #37A45E;     /* 苹果系统绿（柔化）*/
+
+  /* 圆角整体放大一档（柔和现代，对齐 BoltAI/ChatWise 手感）*/
+  --radius-xs: 8px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+
+  /* 排版刻度（秘塔配方：字号收敛 3-4 级，层次靠字号+颜色不靠字重堆砌）*/
+  --text-xs: 12px;    /* 小字：时间戳 / 徽标 */
+  --text-sm: 13px;    /* UI 控件 / 次级 */
+  --text-md: 14px;    /* 列表项 / 按钮 */
+  --text-base: 16px;  /* 正文 / 消息（1.5 行高）*/
+  --text-lg: 20px;    /* 小标题 */
+  --text-xl: 26px;    /* 页面大标题 */
+  --leading-base: 1.6;
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  /* 阴影用暖棕黑而非纯黑：纯黑阴影落在暖色底上会发灰、显脏 */
+  --shadow-card: 0 1px 2px rgba(45,38,28,0.05);
+  --shadow-pop: 0 12px 32px -8px rgba(45,38,28,0.16), 0 2px 6px rgba(45,38,28,0.06);
+  --shadow-float: 0 6px 20px -4px rgba(45,38,28,0.10);
+
+  /* ===== 语义角色别名（组件只用这些，不直接引用基础色板）=====
+     指向 --color-* 基础值，dark 主题下基础值已重定义，别名自动跟随、无需重复。 */
+  --brand: var(--color-duck-500);          /* 主 CTA / 发送键 / 关键强调 */
+  --brand-hover: var(--color-duck-600);
+  --brand-surface: var(--color-duck-50);   /* 选中行 / 软徽章底 / 引用块 */
+  --foreground: var(--color-ink-900);
+  --foreground-muted: var(--color-ink-500);
+  --foreground-faint: var(--color-ink-300);
+  --foreground-link: var(--color-duck-700);
+  --surface-base: var(--color-surface);    /* 主内容面（白纸）*/
+  --surface-sunken: var(--color-sidebar);  /* 侧栏 / 工作台（灰工作台）*/
+  --surface-inset: var(--color-surface-alt); /* 输入框 / 分组卡 / 次级面 */
+  --separator: var(--color-line);
+  --status-running: var(--color-duck-500);
+  --status-success: var(--color-success);
+  --status-error: var(--color-danger);
+  --status-warning: var(--color-duck-600);
+
+  /* ===== 间距刻度（8pt 基）===== */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  /* ===== 动效 token ===== */
+  --motion-fast: 120ms;
+  --motion-base: 180ms;
+  --motion-slow: 300ms;
+  --ease-out: cubic-bezier(0.22, 0.72, 0.24, 1);
+
+  /* ===== 层高别名（复用暖棕黑阴影，禁组件内写纯黑 rgba）===== */
+  --elevation-1: var(--shadow-card);   /* 贴地卡片 */
+  --elevation-2: var(--shadow-float);  /* 输入框 / 悬浮 */
+  --elevation-3: var(--shadow-pop);    /* 模态 / 菜单 */
+
+  /* ===== 品牌焦点环（focus/paste 高亮，两主题金色同值）===== */
+  --ring-brand: 0 0 0 3px rgba(223, 180, 96, 0.16);
+  --ring-brand-strong: 0 0 0 3px rgba(223, 180, 96, 0.22);
+
+  /* 中文一等公民（秘塔字体栈）：思源黑体优先 → Mac 回落苹方 → Win 雅黑，
+     英文/数字走 SF Pro / Helvetica。绝不吃系统默认宋体，这是"苹果味中文"的根。 */
+  --font-sans: "Noto Sans SC", "PingFang SC", "SF Pro SC", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Microsoft YaHei", sans-serif;
+}
+
+/* ===== Dark Theme（One Dark / Tokyo Night 混血）=====
+ *
+ * 覆盖 light palette 的所有颜色变量。Tailwind v4 的 @theme 块只能定义
+ * 一次，所以这里直接在 [data-theme="dark"] 选择器上覆盖 CSS var。
+ * Tailwind 生成的 `text-[color:var(--color-ink-900)]` 会自动读取最新值。
+ *
+ * 色板参考：
+ *   - VS Code One Dark Pro
+ *   - Tokyo Night
+ *   - 温暖而非冷蓝的深灰基底（避免"警察牌"机器人冷感）
+ */
+[data-theme="dark"] {
+  /* 层级背景：从远到近 canvas < surface-alt < surface < sidebar
+     反的层级关系 —— 深色系里"突出的层"应该比背景稍亮而不是更暗 */
+  /* Apple 系统深色（systemBackground 层级）：中性近黑、微冷，无暖偏移 */
+  --color-canvas: #1C1C1E;      /* 主内容区（苹果系统深色底）*/
+  --color-surface: #2C2C2E;     /* 卡片 / 浮起面（二级背景）*/
+  --color-surface-alt: #242426; /* 次级面板 / 输入内嵌 */
+  --color-sidebar: #1A1A1C;     /* 侧栏 / 工作台，比内容区略深 */
+  /* 用户气泡：苹果系统深灰面板，无描边 */
+  --color-user-bubble: #323234;
+  --color-user-bubble-border: #323234;
+
+  /* 暖金品牌色：深底上提亮但同样压饱和，避免黄色块灼眼 */
+  --color-duck-50: #332913;     /* 浅黄底色在深色下翻成深棕（高亮标签底色）*/
+  --color-duck-100: #423418;
+  --color-duck-200: #5F4A22;
+  --color-duck-300: #C39643;
+  --color-duck-400: #D6AA55;
+  --color-duck-500: #DFB460;    /* 文字高亮 / 按钮（与 light 同值，深底上已足够亮）*/
+  --color-duck-600: #EAC57C;
+  --color-duck-700: #EFD097;    /* link 颜色，对比度够 */
+  /* 深色主题下品牌块仍是亮金底，文字同样用深墨 */
+  --color-on-brand: #241F14;
+
+  /* Apple 系统深色文字灰阶 */
+  --color-ink-900: #F5F5F7;     /* 主文字 */
+  --color-ink-700: #C7C7CC;     /* 次要文字 */
+  --color-ink-500: #98989D;     /* 辅助文字（苹果 secondary）*/
+  --color-ink-300: #6E6E73;     /* 提示 / 占位符 */
+  --color-ink-200: #48484A;     /* disabled / 分隔 */
+  --color-ink-100: #38383A;     /* 最弱层 */
+  --color-line: #38383A;        /* 分隔（苹果深色 separator）*/
+  --color-line-soft: #2C2C2E;   /* hover 背景 */
+
+  --color-danger: #FF6961;
+  --color-success: #5FD07E;
+
+  /* shadow 在 dark 下几乎看不见，改用更明显的 border + 抬升层级
+     box-shadow 用 deep alpha 做出"沉"的感觉 */
+  --shadow-card: 0 1px 2px rgba(0,0,0,0.25);
+  --shadow-pop: 0 8px 24px rgba(0,0,0,0.45);
+  --shadow-float: 0 4px 20px rgba(0,0,0,0.35);
+}
+
+/* ===== Base ===== */
+html, body, #root {
+  height: 100vh;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--color-ink-900);
+  background: var(--color-canvas);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+#root { display: flex; flex-direction: column; }
+
+/* ===== 交互质感 =====
+ * 之前每个组件各写各的 transition（有的没写、有的 linear），点起来一顿一顿的。
+ * 这里给所有可交互元素一条统一的缓动曲线：起步快、收尾慢（iOS/Linear 的手感），
+ * 组件里已声明的 transition-property 保留，只统一时长和曲线。
+ */
+button, a, [role="button"], [role="tab"], summary,
+input, textarea, select,
+.duck-btn-primary, .duck-btn-secondary, .duck-btn-ghost, .duck-card {
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.22, 0.72, 0.24, 1);
+}
+
+/* 键盘可达性：鼠标点击不出框，Tab 聚焦才出，且用品牌色描边 */
+:focus-visible {
+  outline: 2px solid var(--color-duck-400);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ===== Scrollbar ===== */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--color-ink-100); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-ink-200); }
+
+/* ===== Form element defaults ===== */
+input, textarea, select, button {
+  font-family: inherit;
+  font-size: 14px;
+}
+
+input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: none;
+  border-color: var(--color-duck-500);
+  box-shadow: var(--ring-brand);
+}
+
+textarea { resize: vertical; }
+
+/* ===== Markdown-ish result ===== */
+.result-content h1 { font-size: 1.3em; font-weight: 600; margin: 1em 0 0.5em; }
+.result-content h2 { font-size: 1.15em; font-weight: 600; margin: 0.8em 0 0.4em; }
+.result-content h3 { font-size: 1.05em; font-weight: 600; margin: 0.5em 0 0.3em; }
+.result-content p { margin: 0.5em 0; line-height: 1.75; }
+.result-content p:first-child { margin-top: 0; }
+.result-content p:last-child { margin-bottom: 0; }
+.result-content ul, .result-content ol { margin: 0.5em 0; padding-left: 1.5em; }
+.result-content li { margin: 0.25em 0; line-height: 1.6; }
+.result-content strong { font-weight: 600; }
+.result-content a { color: var(--color-duck-700); text-decoration: underline; text-underline-offset: 2px; }
+.result-content blockquote { margin: 0.5em 0; padding-left: 0.8em; border-left: 3px solid var(--color-duck-400); color: var(--color-ink-500); }
+.result-content pre {
+  background: var(--color-line-soft);
+  border-radius: 8px;
+  padding: 10px 12px;
+  overflow-x: auto;
+  max-width: 100%;       /* 不撑破父容器 */
+  margin: 0.5em 0;
+  font-family: "JetBrains Mono", "Fira Code", "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  white-space: pre;      /* 代码不折行，靠 overflow-x scroll */
+}
+.result-content pre code { background: transparent; padding: 0; color: inherit; font-size: inherit; }
+.result-content hr { border: none; border-top: 1px solid var(--color-line); margin: 1em 0; }
+.result-content code {
+  background: var(--color-line-soft);
+  color: var(--color-ink-900);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.88em;
+  font-family: "JetBrains Mono", "Fira Code", "SF Mono", Menlo, monospace;
+}
+/* 用户气泡里的 markdown：中性暖底内容，沿用墨色体系（不再翻白） */
+.result-content.msg-user a { color: var(--color-duck-700); }
+.result-content.msg-user code { background: var(--color-line-soft); color: var(--color-ink-900); }
+.result-content.msg-user strong { color: var(--color-ink-900); }
+.result-content.msg-user blockquote { border-left-color: var(--color-line); color: var(--color-ink-500); }
+
+/* ===== Animations ===== */
+@keyframes pulse-cursor { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+.animate-cursor { animation: pulse-cursor 0.8s ease-in-out infinite; display: inline-block; margin-left: 2px; }
+
+@keyframes bounce-duck { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.animate-duck { animation: bounce-duck 1.1s ease-in-out infinite; }
+
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.animate-spin-slow { animation: spin 1.2s linear infinite; }
+
+@keyframes thinking-dot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.35; }
+  30% { transform: translateY(-3px); opacity: 1; }
+}
+.animate-thinking-dot { animation: thinking-dot 1.1s ease-in-out infinite; display: inline-block; }
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-up { animation: fade-up 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-fade-in { animation: fade-in 0.2s ease-out both; }
+
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+.animate-scale-in { animation: scale-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* 骨架屏高光扫过：只动 transform（合规），高光条从左扫到右 */
+@keyframes shimmer { 100% { transform: translateX(200%); } }
+.animate-shimmer { animation: shimmer 1.4s ease-in-out infinite; }
+
+/* ===== Duck-flavored reusable classes ===== */
+/* 卡片分区靠背景色阶 + 极轻投影，不靠边框（"少一条线高级一档"）。
+   仅在 surface==canvas 无法区分时用极淡描边兜底。 */
+.duck-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line-soft);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.duck-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 0 16px;
+  height: 40px;
+  font-weight: 500;
+  color: var(--color-on-brand);
+  background: var(--color-duck-500);
+  cursor: pointer;
+  transition-property: background, box-shadow, transform;
+  box-shadow: 0 1px 2px rgba(45,38,28,0.08);
+}
+.duck-btn-primary:hover {
+  background: var(--color-duck-600);
+  box-shadow: 0 2px 8px -2px rgba(45,38,28,0.18);
+}
+.duck-btn-primary:active { transform: translateY(0.5px) scale(0.995); box-shadow: none; }
+.duck-btn-primary:disabled {
+  background: var(--color-ink-200);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.duck-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 0 14px;
+  height: 36px;
+  color: var(--color-ink-500);
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.duck-btn-ghost:hover { background: var(--color-line-soft); color: var(--color-ink-900); }
+
+/* 中强度动作：细边描线，不与 primary 抢焦点（一屏只允许一个 primary） */
+.duck-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  padding: 0 14px;
+  height: 36px;
+  font-weight: 500;
+  color: var(--color-ink-700);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+}
+.duck-btn-secondary:hover {
+  border-color: var(--color-duck-300);
+  color: var(--color-ink-900);
+  background: var(--color-surface-alt);
+}
+.duck-btn-secondary:active { transform: scale(0.98); }
+.duck-btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* 苹果搜索框风格：灰填充、无边框，focus 时金环（全局 focus-visible 提供）*/
+.duck-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: var(--color-surface-alt);
+  color: var(--color-ink-900);
+  transition: box-shadow 0.15s ease, background 0.15s ease;
+}
+.duck-input:hover { background: var(--color-line-soft); }
+
+.duck-textarea {
+  width: 100%;
+  min-height: 80px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: var(--color-surface-alt);
+  color: var(--color-ink-900);
+  line-height: 1.6;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* ===== TipTap Chat Editor ===== */
+/* ProseMirror 的可编辑区域默认只占内容高度，空白处点不到。
+   让它撑满容器高度，点哪都能获焦 */
+.ProseMirror { min-height: 100%; cursor: text; }
+.chat-editor-content {
+  min-height: 100%;
+  color: var(--color-ink-900);
+  font-size: 14px;
+  line-height: 1.6;
+  outline: none;
+}
+.chat-editor-content p {
+  margin: 0 0 0.4em;
+}
+.chat-editor-content p:last-child {
+  margin-bottom: 0;
+}
+/* Placeholder：TipTap 通过 is-editor-empty class 给第一个 p 加 data-placeholder */
+.chat-editor-content p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: var(--color-ink-300);
+  pointer-events: none;
+  height: 0;
+}
+.chat-editor-content strong {
+  font-weight: 600;
+  color: var(--color-ink-900);
+}
+.chat-editor-content em {
+  font-style: italic;
+}
+.chat-editor-content code {
+  background: var(--color-line-soft);
+  color: var(--color-duck-700);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.9em;
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace;
+}
+.chat-editor-content a {
+  color: var(--color-duck-700);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.chat-editor-content ul,
+.chat-editor-content ol {
+  margin: 0.3em 0;
+  padding-left: 1.4em;
+}
+.chat-editor-content li {
+  margin: 0.1em 0;
+}
+.chat-editor-content blockquote {
+  margin: 0.4em 0;
+  padding-left: 0.8em;
+  border-left: 3px solid var(--color-duck-400);
+  color: var(--color-ink-500);
+}
+.chat-editor-content pre {
+  background: var(--color-line-soft);
+  border-radius: 8px;
+  padding: 10px 12px;
+  overflow-x: auto;
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  margin: 0.4em 0;
+}
+.chat-editor-content pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
+
+/* ============================================================
+ * 预览画布：docx / xlsx 格式化 HTML 渲染（.duck-doc-html）
+ * 克制美观、主题感知、复用 --color 令牌，对标 Anthropic 文档质感。
+ * 表格细边框 / 标题分级 / 留白。
+ * ============================================================ */
+.duck-doc-html {
+  color: var(--color-ink-900);
+  font-size: 13px;
+  line-height: 1.7;
+  word-break: break-word;
+}
+.duck-doc-html h1,
+.duck-doc-html h2,
+.duck-doc-html h3,
+.duck-doc-html h4 {
+  color: var(--color-ink-900);
+  font-weight: 650;
+  line-height: 1.3;
+  margin: 1.35em 0 0.55em;
+  letter-spacing: -0.01em;
+}
+/* h1 = 文档标题：更大 + 底部细分隔线，拉开层级 */
+.duck-doc-html h1 {
+  font-size: 1.7em;
+  font-weight: 700;
+  padding-bottom: 0.35em;
+  border-bottom: 1px solid var(--color-line);
+  margin-bottom: 0.75em;
+}
+.duck-doc-html h2 { font-size: 1.34em; }
+.duck-doc-html h3 { font-size: 1.15em; color: var(--color-ink-700); }
+.duck-doc-html h4 { font-size: 1em; color: var(--color-ink-700); }
+.duck-doc-html h1:first-child,
+.duck-doc-html h2:first-child,
+.duck-doc-html h3:first-child { margin-top: 0; }
+.duck-doc-html .duck-doc-sheet {
+  font-size: 0.9em;
+  font-weight: 600;
+  color: var(--color-ink-500);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 1.4em 0 0.5em;
+}
+.duck-doc-html p { margin: 0.55em 0; }
+.duck-doc-html strong { font-weight: 600; }
+.duck-doc-html a {
+  color: var(--color-duck-700);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.duck-doc-html ul,
+.duck-doc-html ol {
+  margin: 0.5em 0;
+  padding-left: 1.5em;
+}
+/* 全局 reset 去掉了 list-style，文档预览里显式加回圆点/序号 */
+.duck-doc-html ul { list-style: disc; }
+.duck-doc-html ol { list-style: decimal; }
+.duck-doc-html li { margin: 0.2em 0; padding-left: 0.15em; }
+.duck-doc-html li::marker { color: var(--color-ink-300); }
+.duck-doc-html img { max-width: 100%; height: auto; border-radius: 6px; }
+.duck-doc-html table {
+  border-collapse: collapse;
+  width: auto;
+  max-width: 100%;
+  margin: 0.7em 0;
+  font-size: 0.95em;
+}
+.duck-doc-html th,
+.duck-doc-html td {
+  border: 1px solid var(--color-line);
+  padding: 7px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+.duck-doc-html th {
+  background: var(--color-surface-alt);
+  font-weight: 600;
+  color: var(--color-ink-700);
+}
+.duck-doc-html tr:nth-child(even) td {
+  background: var(--color-line-soft);
+}
+.duck-doc-html blockquote {
+  margin: 0.6em 0;
+  padding-left: 0.9em;
+  border-left: 3px solid var(--color-duck-400);
+  color: var(--color-ink-500);
+}

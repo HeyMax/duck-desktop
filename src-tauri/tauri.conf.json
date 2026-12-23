@@ -1,0 +1,82 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "达客",
+  "version": "0.9.0",
+  "identifier": "com.chenzhaohao.duck",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "达客",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 960,
+        "minHeight": 640,
+        "resizable": true,
+        "fullscreen": false,
+        "center": true,
+        "backgroundThrottling": "disabled"
+      },
+      {
+        "label": "pet",
+        "title": "达客 桌宠",
+        "url": "pet.html",
+        "width": 240,
+        "height": 260,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "resizable": false,
+        "visible": false,
+        "shadow": false,
+        "backgroundThrottling": "disabled"
+      }
+    ],
+    "security": {
+      "csp": null,
+      "assetProtocol": {
+        "enable": true,
+        "scope": ["$APPDATA/duck/pets/**"]
+      }
+    },
+    "macOSPrivateApi": true
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "createUpdaterArtifacts": false,
+    "category": "Productivity",
+    "shortDescription": "你的桌面 AI 同事",
+    "longDescription": "达客（Duck）是一款本地运行的桌面 AI 客户端，给非技术用户用的「带 GUI 的 Claude Code」。所有 API Key 和聊天记录都只保存在你自己的电脑上。"
+  },
+  "plugins": {
+    "updater": {
+      "active": true,
+      "endpoints": [
+        "https://github.com/HeyMax/duck-releases/releases/latest/download/latest.json"
+      ],
+      "dialog": false,
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDY2MDYyNjgzQkIwQUI0RUIKUldUcnRBcTdneVlHWmxMYWNIdkRkemVabUREeFBWOFdoVitBNmhhYzdEYkM0UWJrNzZoQkRwY3EK"
+    },
+    "deep-link": {
+      "mobile": [],
+      "desktop": {
+        "schemes": ["duck"]
+      }
+    }
+  }
+}

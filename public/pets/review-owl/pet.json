@@ -1,0 +1,10 @@
+{
+  "id": "review-owl",
+  "displayName": "审稿猫头鹰",
+  "description": "冷静的代码审查猫头鹰——给法务/审稿类员工用。",
+  "spritesheetPath": "spritesheet.webp",
+  "duck:author": "Gennadii Kuzmin (awesome-codex-pets)",
+  "duck:hatchedFrom": "codex-import",
+  "duck:license": "MIT",
+  "duck:source": "https://github.com/gennadi-kuzmin/awesome-codex-pets/tree/main/pets/review-owl"
+}
